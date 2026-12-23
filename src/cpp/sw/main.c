@@ -22,16 +22,16 @@ __attribute__((noinline)) void task_load_add () {
   int len = length;
   const int * src = start;
 
-  vint32m2_t sum;
+  size_t vl1 = __riscv_vsetvl_e32m2(length);
+  vint32m2_t sum = __riscv_vmv_v_x_i32m2(0, vl1);
   while (len > 0) {
     size_t vl = __riscv_vsetvl_e32m2(len);
     vint32m2_t a = __riscv_vle32_v_i32m2(src, vl);
-    sum = __riscv_vadd(a, sum, vl);
+    sum = __riscv_vadd_vv_i32m2_tu(sum, a, sum, vl);
     len -= vl;
     src += vl;
   }
 
-  size_t vl1 = __riscv_vsetvl_e32m2(length);
   vint32m1_t final_sum = __riscv_vmv_v_x_i32m1(0, 1);  // Initialize with scalar value 0
   final_sum = __riscv_vredsum_vs_i32m2_i32m1(sum, final_sum, vl1);
 
